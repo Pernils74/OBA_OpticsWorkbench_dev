@@ -136,6 +136,14 @@ if IS_ACTIVE:
             )
 
             hot_reload.register_command(
+                command="OBA_CreateEllipsoid_gamla",
+                impl_module="TOOLBOX.oba_ellipsoid_gamla",
+                menu="Ellipsoid builder gamla",
+                tooltip="Ellipsoid builder gamla",
+                pixmap=get_icon("oba_mirrorbuilder2.svg"),
+            )
+
+            hot_reload.register_command(
                 command="OBA_CreateMainMirror",
                 impl_module="TOOLBOX.oba_main_mirror",
                 menu="Main mirror builder",
@@ -249,6 +257,14 @@ if IS_ACTIVE:
             )
 
             hot_reload.register_command(
+                command="ShowRayIncidenceAnglePlotDialog",
+                impl_module="oba_plots.ray_incidence_angle_plot",
+                menu="För att plotta ray vinkel",
+                tooltip="Plotta ray vinkel",
+                pixmap=get_icon("plot_power_vs_hit__2.svg"),
+            )
+
+            hot_reload.register_command(
                 command="ShowPowerVsHitPlotDialog",
                 impl_module="oba_plots.power_vs_hit_plot",
                 menu="För att plotta power",
@@ -356,11 +372,14 @@ if IS_ACTIVE:
                 SEP(),  # utils
                 "ShowClusterPlotDialog",
                 "ShowPowerDensityPlotDialog",
+                "ShowRayIncidenceAnglePlotDialog",
                 "ShowPowerVsHitPlotDialog",
                 SEP(),
                 "ShowOptimizeDialog",
                 SEP(),
                 "OBA_CreateEllipsoid",
+                "OBA_CreateEllipsoid_gamla",
+                SEP(),
                 "OBA_CreateMainMirror",
                 "OBA_CreateCompMirror",
                 "OBA_CreateWhiteCell",

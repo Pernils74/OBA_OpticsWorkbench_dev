@@ -311,7 +311,6 @@ class OBAEllipsoid(OBAToolboxProxyBase):
         center_offset = rotation.multVec(App.Vector(0, 0, c))
 
         local = App.Placement(center_offset, rotation)
-
         changed |= set_property_if_changed(ellipsoid, "Placement", obj.Placement.multiply(local))
 
         # ellipsoid.Placement = App.Placement(obj.Placement.Base + center_offset, rotation)
@@ -423,11 +422,6 @@ class OBAEllipsoid(OBAToolboxProxyBase):
         p3 = App.Vector(+width / 2, +height / 2 + obj.APlaneYoffset, obj.APlaneZoffset)
         p4 = App.Vector(-width / 2, +height / 2 + obj.APlaneYoffset, obj.APlaneZoffset)
 
-        # p1 = App.Vector(-width / 2, -height / 2  ,0)
-        # p2 = App.Vector(+width / 2, -height / 2 ,0)
-        # p3 = App.Vector(+width / 2, +height / 2 ,0)
-        # p4 = App.Vector(-width / 2, +height / 2 ,0)
-
         signature = tuple(
             round(float(value), 9)
             for point in (p1, p2, p3, p4)
@@ -517,12 +511,6 @@ class OBAEllipsoid(OBAToolboxProxyBase):
             changed |= set_property_if_changed(self._focus2.ViewObject, "Visibility", bool(obj.ShowDebugFoci))
         return changed
 
-    def synchronize_aim_from_rotation_old(self, obj):
-        f1, f2 = self.focal_points_world(obj)
-        set_property_if_changed(obj, "AimX", f2.x)
-        set_property_if_changed(obj, "AimY", f2.y)
-        set_property_if_changed(obj, "AimZ", f2.z)
-
     def optical_axis_world(self, obj):
         f1, f2 = self.focal_points_world(obj)
 
@@ -530,13 +518,6 @@ class OBAEllipsoid(OBAToolboxProxyBase):
         direction.normalize()
 
         return direction
-
-    def synchronize_aim_from_rotation_old(self, obj, init=False):
-        f1, f2 = self.focal_points_world(obj)
-        print("[aim ]", f1, f2)
-        set_property_if_changed(obj, "AimX", f2.x)
-        set_property_if_changed(obj, "AimY", f2.y)
-        set_property_if_changed(obj, "AimZ", f2.z)
 
     def synchronize_aim_from_rotation(self, obj, init=False):
         f1, f2 = self.focal_points_world(obj)
@@ -889,7 +870,7 @@ class EllipsoidViewProvider(OBAToolboxViewProviderBase):
         return True
 
 
-def OBA_CreateEllipsoid(
+def OBA_CreateEllipsoid_gamla(
     doc=None,
     label="Ellipsoid",
     aplanewidth=3.0,

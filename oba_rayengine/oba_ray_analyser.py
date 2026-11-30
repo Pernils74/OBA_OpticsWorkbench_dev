@@ -415,6 +415,34 @@ def get_emitted_power(emitter_id=None, mode="final"):
 # ===============================================
 
 
+def get_incidence_angle_deg(hit):
+    incoming = hit.get("incoming_dir")
+    normal = hit.get("normal")
+
+    if incoming is None or normal is None:
+        return None
+
+    incoming = np.asarray(incoming, dtype=float)
+    normal = np.asarray(normal, dtype=float)
+
+    incoming_norm = np.linalg.norm(incoming)
+    normal_norm = np.linalg.norm(normal)
+
+    if incoming_norm < 1e-12 or normal_norm < 1e-12:
+        return None
+
+    incoming /= incoming_norm
+    normal /= normal_norm
+
+    c = np.clip(
+        -np.dot(incoming, normal),
+        -1.0,
+        1.0,
+    )
+
+    return float(math.degrees(math.acos(c)))
+
+
 def aggregate_path_statistics(
     *,
     mode="final",
@@ -486,7 +514,8 @@ def aggregate_path_statistics(
                 "bounce": bounce,
                 "point": h.get("hit_point"),
                 # energi
-                "power_out": h.get("power_out", 0.0),
+                # "power_out": h.get("power_out", 0.0),
+                "power_out": extra.get("power_out", 0.0),
                 "power_in": extra.get("power_in", 0.0),
                 "absorbed_power": extra.get("absorbed_power", 0.0),
             }
@@ -635,12 +664,15 @@ def collect_ray_hits_and_stats(
                 "bounce": bounce,
                 "point": h.get("hit_point"),
                 # energi
-                "power_out": h.get("power_out", 0.0),
+                # "power_out": h.get("power_out", 0.0),
+                "power_out": extra.get("power_out", 0.0),
                 "power_in": extra.get("power_in", 0.0),
                 "absorbed_power": extra.get("absorbed_power", 0.0),
                 # distance
                 "segment_distance": h.get("segment_distance", 0.0),
                 "total_distance": h.get("total_distance", 0.0),
+                #
+                "incidence_angle_deg": get_incidence_angle_deg(h),
             }
 
             hits.append(hit)

@@ -17,7 +17,6 @@ from .oba_toolbox_base import (
     set_quantity_if_changed,
     set_property_if_changed,
     set_float_if_changed,
-    set_float_if_changed,
 )
 
 from .oba_comp_mirror import OBA_CreateCompMirror
@@ -50,7 +49,7 @@ V_CELL_PROPERTIES = [
     # SIMPLE MIRROR
     # ==============================================================
     {"name": "SimpleMirrorRadius", "label": "Inner R", "type": "App::PropertyLength", "group": "Simple Mirror", "parent_group": "End Mirror", "default": 21.0, "unit": "mm", "optuna_locked": True},
-    {"name": "SimpleMirrorDraftAngle", "label": "Draft Angle", "type": "App::PropertyAngle", "group": "Simple Mirror", "parent_group": "End Mirror", "default": -2.0, "optuna_locked": True},
+    {"name": "SimpleMirrorDraftAngle", "label": "Draft Angle", "type": "App::PropertyAngle", "group": "Simple Mirror", "parent_group": "End Mirror", "default": 2.0, "optuna_locked": True},
     {"name": "SimpleMirrorThickness", "label": "Thickness", "type": "App::PropertyLength", "group": "Simple Mirror", "parent_group": "End Mirror", "default": 0.5, "unit": "mm", "optuna_locked": True},
     {"name": "SimpleMirrorHeight", "label": "Length", "type": "App::PropertyLength", "group": "Simple Mirror", "parent_group": "End Mirror", "default": 10.0, "unit": "mm", "optuna_locked": True},
     {"name": "SimpleMirrorAngle", "label": "--Opening Angle", "type": "App::PropertyAngle", "group": "Simple Mirror", "parent_group": "End Mirror", "default": 100.0, "optuna_locked": True},
@@ -85,24 +84,25 @@ V_CELL_PROPERTIES = [
     {"name": "EmitterA", "label": "--A_", "type": "App::PropertyLength", "group": "Emitter", "parent_group": "Input_Output", "default": 12.5, "unit": "mm", "min": 0, "max": 1000, "optuna_locked": False},
     {"name": "EmitterB", "label": "B_", "type": "App::PropertyLength", "group": "Emitter", "parent_group": "Input_Output", "default": 7.2, "unit": "mm", "min": 0, "max": 1000, "optuna_locked": False},
     {"name": "EmitterRadius3Offset", "label": "Radius3 Offset", "type": "App::PropertyFloat", "group": "Emitter", "parent_group": "Input_Output", "default": 0.0, "unit": "mm", "min": 0, "max": 1000, "optuna_locked": True},
-    {"name": "EmitterWidthFactor", "label": "WidthFactor", "type": "App::PropertyFloat", "group": "Emitter", "parent_group": "Input_Output", "default": 1.3, "unit": "", "min": 0.5, "max": 2, "step": 0.1, "optuna_locked": False},
-    {"name": "EmitterOffsetX", "label": "--Offset X", "type": "App::PropertyFloat", "group": "Emitter", "parent_group": "Input_Output", "default": 12.0, "unit": "deg", "min": -180, "max": 180, "optuna_locked": False},
-    {"name": "EmitterOffsetY", "label": "Offset Y", "type": "App::PropertyAngle", "group": "Emitter", "parent_group": "Input_Output", "default": 0.0, "unit": "deg", "min": -180, "max": 180, "optuna_locked": False},
-    {"name": "EmitterOffsetZ", "label": "Offset Z", "type": "App::PropertyFloat", "group": "Emitter", "parent_group": "Input_Output", "default": -3.0, "unit": "deg", "min": -180, "max": 180, "optuna_locked": False},
+    {"name": "EmitterWidthFactor", "label": "WidthFactor", "type": "App::PropertyFloat", "group": "Emitter", "parent_group": "Input_Output", "default": 1.2, "unit": "", "min": 0.5, "max": 2, "step": 0.1, "optuna_locked": False},
+    {"name": "EmitterOffsetX", "label": "--Dome center offset X", "type": "App::PropertyFloat", "group": "Emitter", "parent_group": "Input_Output", "default": 0.0, "unit": "", "min": -10, "max": 10, "optuna_locked": False, "step": 0.1},
+    {"name": "EmitterOffsetY", "label": "Dome center offset Y", "type": "App::PropertyFloat", "group": "Emitter", "parent_group": "Input_Output", "default": 0.0, "unit": "", "min": -10, "max": 10, "optuna_locked": False, "step": 0.1},
+    {"name": "EmitterOffsetZ", "label": "Dome center offset Z", "type": "App::PropertyFloat", "group": "Emitter", "parent_group": "Input_Output", "default": 0.0, "unit": "", "min": -10, "max": 10, "optuna_locked": False, "step": 0.1},
+    # aim
     {"name": "EmitterAimX", "label": "--AimX", "type": "App::PropertyFloat", "group": "Emitter", "parent_group": "Input_Output", "default": 0.0, "unit": "mm", "min": -1000, "max": 1000, "optuna_locked": True},
     {"name": "EmitterAimY", "label": "AimY", "type": "App::PropertyFloat", "group": "Emitter", "parent_group": "Input_Output", "default": 0.0, "unit": "mm", "min": -1000, "max": 1000, "optuna_locked": True},
     {"name": "EmitterAimZ", "label": "AimZ", "type": "App::PropertyFloat", "group": "Emitter", "parent_group": "Input_Output", "default": 2.5, "unit": "mm", "min": -1000, "max": 1000, "optuna_locked": True},
     #
     {"name": "EmitterPosX", "label": "--PosX", "type": "App::PropertyFloat", "group": "Emitter", "parent_group": "Input_Output", "default": 6.1, "unit": "mm", "min": -1000, "max": 1000, "optuna_locked": False},
-    {"name": "EmitterOffsetY", "label": "OffsetY", "type": "App::PropertyFloat", "group": "Emitter", "parent_group": "Input_Output", "default": 6.8, "unit": "mm", "min": -1000, "max": 1000, "optuna_locked": False},
+    {"name": "EmitterPosY", "label": "PosY", "type": "App::PropertyFloat", "group": "Emitter", "parent_group": "Input_Output", "default": 20, "unit": "mm", "min": -1000, "max": 1000, "optuna_locked": True},
     #
     # ==============================================================
     # DETECTOR
     # ==============================================================
     {"name": "DetectorAPlaneWidth", "label": "A-Plane Width", "type": "App::PropertyLength", "group": "Detector", "parent_group": "Input_Output", "default": 0.8, "unit": "mm", "min": 0, "max": 1000, "optuna_locked": True, "step": 0.1},
     {"name": "DetectorAPlaneHeight", "label": "A-Plane Height", "type": "App::PropertyLength", "group": "Detector", "parent_group": "Input_Output", "default": 0.8, "unit": "mm", "min": 0, "max": 1000, "optuna_locked": True, "step": 0.1},
-    {"name": "DetectorAPlaneZoffset", "label": "A-Plane offset in Z", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": 0.0, "unit": "mm", "min": -5, "max": 10, "optuna_locked": False, "step": 0.1},
-    {"name": "DetectorAPlaneYoffset", "label": "A-Plane offset in y", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": 0.0, "unit": "mm", "min": -5, "max": 10, "optuna_locked": False, "step": 0.1},
+    # {"name": "DetectorAPlaneZoffset", "label": "A-Plane offset in Z", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": 0.0, "unit": "mm", "min": -5, "max": 10, "optuna_locked": False, "step": 0.1},
+    # {"name": "DetectorAPlaneYoffset", "label": "A-Plane offset in y", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": 0.0, "unit": "mm", "min": -5, "max": 10, "optuna_locked": False, "step": 0.1},
     {"name": "DetectorNormalOffset", "label": "Normal Offset", "type": "App::PropertyLength", "group": "Detector", "parent_group": "Input_Output", "default": 0.1, "unit": "mm", "min": 0, "max": 20, "optuna_locked": False, "step": 0.1},
     # Filter
     {"name": "DetectorFilterPlaneSize", "label": "--Filter Size", "type": "App::PropertyLength", "group": "Detector", "parent_group": "Input_Output", "default": 2.0, "unit": "mm", "min": 0, "max": 1000, "optuna_locked": False},
@@ -111,16 +111,17 @@ V_CELL_PROPERTIES = [
     {"name": "DetectorA", "label": "--A_", "type": "App::PropertyLength", "group": "Detector", "parent_group": "Input_Output", "default": 12.0, "unit": "mm", "min": 0, "max": 1000, "optuna_locked": True},
     {"name": "DetectorB", "label": "B_", "type": "App::PropertyLength", "group": "Detector", "parent_group": "Input_Output", "default": 7.3, "unit": "mm", "min": 0, "max": 1000, "optuna_locked": True},
     {"name": "DetectorRadius3Offset", "label": "Radius3 Offset", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": 0.0, "unit": "mm", "min": 0, "max": 1000, "optuna_locked": True},
-    {"name": "DetectorWidthFactor", "label": "WidthFactor", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": 1.3, "unit": "", "min": 0.5, "max": 2, "step": 0.1, "optuna_locked": False},
-    {"name": "DetectorOffsetX", "label": "--Offset X", "type": "App::PropertyAngle", "group": "Detector", "parent_group": "Input_Output", "default": 12.0, "unit": "deg", "min": -180, "max": 180, "optuna_locked": True},
-    {"name": "DetectorOffsetY", "label": "Offset Y", "type": "App::PropertyAngle", "group": "Detector", "parent_group": "Input_Output", "default": 0.0, "unit": "deg", "min": -180, "max": 180, "optuna_locked": False},
-    {"name": "DetectorOffsetZ", "label": "Offset Z", "type": "App::PropertyAngle", "group": "Detector", "parent_group": "Input_Output", "default": 3.0, "unit": "deg", "min": -180, "max": 180, "optuna_locked": True},
+    {"name": "DetectorWidthFactor", "label": "WidthFactor", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": 1.2, "unit": "", "min": 0.5, "max": 2, "step": 0.1, "optuna_locked": False},
+    {"name": "DetectorOffsetX", "label": "--Dome center offset X", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": 0.0, "unit": "", "min": -10, "max": 10, "optuna_locked": True, "step": 0.1},
+    {"name": "DetectorOffsetY", "label": "Dome center offset Y", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": 0.0, "unit": "", "min": -10, "max": 10, "optuna_locked": False, "step": 0.1},
+    {"name": "DetectorOffsetZ", "label": "Dome center offset Z", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": 0.0, "unit": "", "min": -10, "max": 10, "optuna_locked": True, "step": 0.1},
+    # aim
     {"name": "DetectorAimX", "label": "--AimX", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": 0.0, "unit": "mm", "min": -1000, "max": 1000, "optuna_locked": True},
     {"name": "DetectorAimY", "label": "AimY", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": 0.0, "unit": "mm", "min": -1000, "max": 1000, "optuna_locked": True},
     {"name": "DetectorAimZ", "label": "AimZ", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": 2.3, "unit": "mm", "min": -1000, "max": 1000, "optuna_locked": True},
     #
     {"name": "DetectorPosX", "label": "--PosX", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": -6.1, "unit": "mm", "min": -1000, "max": 1000, "optuna_locked": False},
-    {"name": "DetectorOffsetY", "label": "OffsetY", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": 6.8, "unit": "mm", "min": -1000, "max": 1000, "optuna_locked": False},
+    {"name": "DetectorPosY", "label": "PosY", "type": "App::PropertyFloat", "group": "Detector", "parent_group": "Input_Output", "default": 20, "unit": "mm", "min": -1000, "max": 1000, "optuna_locked": False},
     # ** OBS "App::PropertyDistance"  kan hantera negativa tal , "App::PropertyLength" kan inte göra det. Använder istället App::PropertyFloat
 ]
 
@@ -489,13 +490,17 @@ class OBAVCell:
             changed |= set_quantity_if_changed(ellipsoid, "APlaneWidth", getattr(obj, f"{prefix}APlaneWidth"), "mm")
             changed |= set_quantity_if_changed(ellipsoid, "APlaneHeight", getattr(obj, f"{prefix}APlaneHeight"), "mm")
             changed |= set_quantity_if_changed(ellipsoid, "FilterPlaneSize", getattr(obj, f"{prefix}FilterPlaneSize"), "mm")
-            changed |= set_float_if_changed(ellipsoid, "FilterPlaneOffset", getattr(obj, f"{prefix}FilterPlaneOffset"))
+            changed |= set_float_if_changed(ellipsoid, "FilterPlaneOffset", -getattr(obj, f"{prefix}FilterPlaneOffset"))
             # changed |= set_float_if_changed(ellipsoid, "APlaneZoffset", getattr(obj, f"{prefix}APlaneZoffset"))
             # changed |= set_float_if_changed(ellipsoid, "APlaneYoffset", getattr(obj, f"{prefix}APlaneYoffset"))
             changed |= set_float_if_changed(ellipsoid, "WidthFactor", getattr(obj, f"{prefix}WidthFactor"))
             changed |= set_quantity_if_changed(ellipsoid, "A_", getattr(obj, f"{prefix}A"), "mm")
             changed |= set_quantity_if_changed(ellipsoid, "B_", getattr(obj, f"{prefix}B"), "mm")
-            changed |= set_quantity_if_changed(ellipsoid, "Radius3Offset", getattr(obj, f"{prefix}Radius3Offset"), "mm")
+            changed |= set_float_if_changed(ellipsoid, "Radius3Offset", getattr(obj, f"{prefix}Radius3Offset"))
+
+            changed |= set_float_if_changed(ellipsoid, "OffsetX", getattr(obj, f"{prefix}OffsetX"))
+            changed |= set_float_if_changed(ellipsoid, "OffsetY", getattr(obj, f"{prefix}OffsetY"))
+            changed |= set_float_if_changed(ellipsoid, "OffsetZ", getattr(obj, f"{prefix}OffsetZ"))
 
             # ----------------------------------------------------------
             # Aiming
@@ -503,27 +508,33 @@ class OBAVCell:
 
             pos_x = float(getattr(obj, f"{prefix}PosX"))
             offset_y = float(getattr(obj, f"{prefix}OffsetY"))
+            pos_y = float(getattr(obj, f"{prefix}PosY"))
             inner_r1 = float(obj.SimpleMirrorRadius)
             normal_offset = float(getattr(obj, f"{prefix}NormalOffset"))
 
-            if obj.UseSimpleEndMirror:
-                y = inner_r1 + offset_y
-                z = normal_offset
-            else:
+            if not obj.UseSimpleEndMirror:
                 focus1, focus2 = self._compMirror.Proxy.get_focus_points()
                 focus = focus1 if prefix == "Emitter" else focus2
 
                 y = focus.y + offset_y
                 z = -float(obj.CompMirrorHeight) / 2 + normal_offset
-
-            new_placement = App.Placement(
-                App.Vector(
-                    pos_x,
-                    y,
-                    z,
-                ),
-                App.Rotation(),
-            )
+                new_placement = App.Placement(
+                    App.Vector(
+                        pos_x,
+                        y,
+                        z,
+                    ),
+                    App.Rotation(),
+                )
+            else:
+                new_placement = App.Placement(
+                    App.Vector(
+                        pos_x,
+                        pos_y,
+                        0,
+                    ),
+                    App.Rotation(),
+                )
 
             if ellipsoid.Placement != new_placement:
                 ellipsoid.Placement = new_placement
@@ -674,19 +685,23 @@ class OBAVCell:
             "EmitterB",
             "EmitterRadius3Offset",
             "EmitterWidthFactor",
-            # "EmitterRotX",
-            # "EmitterRotY",
-            # "EmitterRotZ",
-            "EmitterPosX",
+            "EmitterOffsetX",
             "EmitterOffsetY",
-            # "EmitterZ",
+            "EmitterOffsetZ",
+            #
+            "EmitterPosX",
+            "EmitterPosY",
+            # "EmitterPosZ",
+            #
             "EmitterAimX",
             "EmitterAimZ",
+            #
             # --- Detector
+            #
             "DetectorAPlaneWidth",
             "DetectorAPlaneHeight",
-            "DetectorAPlaneZoffset",
-            "DetectorAPlaneYoffset",
+            # "DetectorAPlaneZoffset",
+            # "DetectorAPlaneYoffset",
             "DetectorNormalOffset",
             "DetectorFilterPlaneSize",
             "DetectorFilterPlaneOffset",
@@ -694,12 +709,14 @@ class OBAVCell:
             "DetectorB",
             "DetectorRadius3Offset",
             "DetectorWidthFactor",
-            # "DetectorRotX",
-            # "DetectorRotY",
-            # "DetectorRotZ",
-            "DetectorPosX",
+            "DetectorOffsetX",
             "DetectorOffsetY",
-            # "DetectorZ",
+            "DetectorOffsetZ",
+            #
+            "DetectorPosX",
+            "DetectorPosY",
+            "DetectorPosZ",
+            #
             "DetectorAimX",
             "DetectorAimZ",
         }

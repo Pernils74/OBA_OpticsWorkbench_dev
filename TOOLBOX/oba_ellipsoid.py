@@ -25,6 +25,7 @@ from .oba_toolbox_base import (
     ensure_debug_property,
     set_property_if_changed,
     set_quantity_if_changed,
+    set_float_if_changed,
     rename_property,
 )
 
@@ -38,7 +39,7 @@ from OPTIMIZER.optimize_worker import is_optimization_running
 ELLIPSOID_PROPERTIES = [
     {"name": "A_", "type": "App::PropertyLength", "group": "Ellipsoid", "unit": "mm", "min": 0, "max": 1_000_000, "doc": "Semi-major axis"},
     {"name": "B_", "type": "App::PropertyLength", "group": "Ellipsoid", "unit": "mm", "min": 0, "max": 1_000_000, "doc": "Semi-minor axis"},
-    {"name": "Radius3Offset", "label": "--Radius3 Offset", "type": "App::PropertyLength", "group": "Ellipsoid", "default": 0.0, "unit": "mm", "min": 0, "max": 1000, "doc": "Amount subtracted from Radius2 (B) to produce Radius3"},
+    {"name": "Radius3Offset", "label": "--Radius3 Offset", "type": "App::PropertyFloat", "group": "Ellipsoid", "default": 0.0, "unit": "", "min": -100, "max": 100, "doc": "Amount subtracted from Radius2 (B) to produce Radius3"},
     {"name": "WallThickness", "type": "App::PropertyLength", "group": "Ellipsoid", "default": 1.0, "unit": "mm", "min": 0, "max": 100},
     # WidthFactor
     {"name": "WidthFactor", "type": "App::PropertyFloat", "group": "Ellipsoid", "default": 1.7, "min": 0, "max": 2, "step": 0.1},
@@ -50,12 +51,12 @@ ELLIPSOID_PROPERTIES = [
     {"name": "ShowDebugEllipsoid", "type": "App::PropertyBool", "group": "Debug", "doc": "Show ellipsoid for debugging"},
     {"name": "ShowDebugFoci", "type": "App::PropertyBool", "group": "Debug", "doc": "Show focal points"},
     #
-    {"name": "APlaneWidth", "type": "App::PropertyLength", "group": "Aperture Plane", "unit": "mm", "min": 0, "max": 100, "doc": "Aperture plane width"},
-    {"name": "APlaneHeight", "type": "App::PropertyLength", "group": "Aperture Plane", "unit": "mm", "min": 0, "max": 10, "doc": "Aperture plane height"},
+    {"name": "APlaneWidth", "type": "App::PropertyLength", "group": "Aperture Plane", "unit": "mm", "min": 0, "max": 100, "doc": "Aperture plane width", "step": 0.1},
+    {"name": "APlaneHeight", "type": "App::PropertyLength", "group": "Aperture Plane", "unit": "mm", "min": 0, "max": 10, "doc": "Aperture plane height", "step": 0.1},
     # {"name": "APlaneZoffset", "type": "App::PropertyFloat", "group": "Aperture Plane", "unit": "", "min": -2, "max": 5, "step": 0.1, "doc": "Additional Z offset from focus point"},
     # {"name": "APlaneYoffset", "type": "App::PropertyFloat", "group": "Aperture Plane", "unit": "", "min": -2, "max": 5, "step": 0.1, "doc": "Additional Y offset from focus point"},
-    {"name": "FilterPlaneSize", "type": "App::PropertyLength", "group": "Filter", "default": 2.0, "unit": "mm", "min": 0, "max": 100, "doc": "Square filter side length"},
-    {"name": "FilterPlaneOffset", "type": "App::PropertyFloat", "group": "Filter", "default": 0.5, "unit": "", "min": -50, "max": 50, "step": 0.1, "doc": "Offset from aperture plane along optical axis"},
+    {"name": "FilterPlaneSize", "type": "App::PropertyLength", "group": "Filter", "default": 2.0, "unit": "mm", "min": 0, "max": 100, "doc": "Square filter side length", "step": 0.1},
+    {"name": "FilterPlaneOffset", "type": "App::PropertyFloat", "group": "Filter", "default": 0.5, "unit": "", "min": -50, "max": 50, "doc": "Offset from aperture plane along optical axis", "step": 0.1},
     # --------------------------------------------------------
     # Orientation.
     # --------------------------------------------------------
@@ -293,8 +294,11 @@ class OBAEllipsoid(OBAToolboxProxyBase):
         rotation = self._ellipsoid_inner.Placement.Rotation
         center = self._ellipsoid_inner.Placement.Base
 
-        f1 = center + rotation.multVec(App.Vector(0, 0, +c))
-        f2 = center + rotation.multVec(App.Vector(0, 0, -c))
+        # f1 = center + rotation.multVec(App.Vector(0, 0, +c))
+        # f2 = center + rotation.multVec(App.Vector(0, 0, -c))
+
+        f1 = center + rotation.multVec(App.Vector(0, 0, -c))
+        f2 = center + rotation.multVec(App.Vector(0, 0, +c))
 
         return f1, f2
 
@@ -326,7 +330,7 @@ class OBAEllipsoid(OBAToolboxProxyBase):
 
         t = float(obj.WallThickness)
 
-        radius3 = max(0.0, b - float(obj.Radius3Offset))
+        radius3 = b - float(obj.Radius3Offset)
 
         inner_a = a
         inner_b = b
@@ -338,15 +342,18 @@ class OBAEllipsoid(OBAToolboxProxyBase):
 
         changed |= set_quantity_if_changed(self._ellipsoid_bound, "Radius1", outer_a, "mm")
         changed |= set_quantity_if_changed(self._ellipsoid_bound, "Radius2", outer_b, "mm")
-        changed |= set_quantity_if_changed(self._ellipsoid_bound, "Radius3", outer_r3, "mm")
+        # changed |= set_quantity_if_changed(self._ellipsoid_bound, "Radius3", outer_r3, "mm")
+        changed |= set_float_if_changed(self._ellipsoid_bound, "Radius3", outer_r3)
 
         changed |= set_quantity_if_changed(self._ellipsoid_outer, "Radius1", outer_a, "mm")
         changed |= set_quantity_if_changed(self._ellipsoid_outer, "Radius2", outer_b, "mm")
-        changed |= set_quantity_if_changed(self._ellipsoid_outer, "Radius3", outer_r3, "mm")
+        # changed |= set_quantity_if_changed(self._ellipsoid_outer, "Radius3", outer_r3, "mm")
+        changed |= set_float_if_changed(self._ellipsoid_outer, "Radius3", outer_r3)
 
         changed |= set_quantity_if_changed(self._ellipsoid_inner, "Radius1", inner_a, "mm")
         changed |= set_quantity_if_changed(self._ellipsoid_inner, "Radius2", inner_b, "mm")
-        changed |= set_quantity_if_changed(self._ellipsoid_inner, "Radius3", inner_r3, "mm")
+        # changed |= set_quantity_if_changed(self._ellipsoid_inner, "Radius3", inner_r3, "mm")
+        changed |= set_float_if_changed(self._ellipsoid_inner, "Radius3", inner_r3)
 
         # guard emot felaktiva a och b värden
         if a <= 0 or b <= 0:
@@ -407,7 +414,8 @@ class OBAEllipsoid(OBAToolboxProxyBase):
         box_height = 2 * outer_a + margin  # Längs lokal Z (Radius3)
 
         # Halva tjockleken som ska bli kvar i mitten
-        keep_half = outer_r3 * (widthFactor * 0.5)
+        # keep_half = outer_r3 * (widthFactor * 0.5)
+        keep_half = inner_b * (widthFactor * 0.5)
 
         # Sätt samma dimensioner på båda boxarna
         for box in (self._opening_box_pos, self._opening_box_neg):
@@ -507,7 +515,7 @@ class OBAEllipsoid(OBAToolboxProxyBase):
             # round(y, 9),
             round(z, 9),
             round(f1.x, 9),
-            # round(f1.y, 9),
+            round(f1.y, 9),
             round(f1.z, 9),
         )
 
@@ -523,6 +531,8 @@ class OBAEllipsoid(OBAToolboxProxyBase):
         )
 
         self._filter_surface.Shape = face
+        # changed |= set_property_if_changed(self._filter_surface, "Placement", App.Placement(obj.Placement.Base, App.Rotation()))
+
         self._filter_surface_signature = signature
 
         return True
@@ -543,12 +553,6 @@ class OBAEllipsoid(OBAToolboxProxyBase):
 
         return changed
 
-    def synchronize_aim_from_rotation_old(self, obj):
-        f1, f2 = self.focal_points_world(obj)
-        set_property_if_changed(obj, "AimX", f2.x)
-        set_property_if_changed(obj, "AimY", f2.y)
-        set_property_if_changed(obj, "AimZ", f2.z)
-
     def optical_axis_world(self, obj):
         f1, f2 = self.focal_points_world(obj)
 
@@ -557,22 +561,17 @@ class OBAEllipsoid(OBAToolboxProxyBase):
 
         return direction
 
-    def synchronize_aim_from_rotation_old(self, obj, init=False):
-        f1, f2 = self.focal_points_world(obj)
-        print("[aim ]", f1, f2)
-        set_property_if_changed(obj, "AimX", f2.x)
-        set_property_if_changed(obj, "AimY", f2.y)
-        set_property_if_changed(obj, "AimZ", f2.z)
-
     def synchronize_aim_from_rotation(self, obj, init=False):
         f1, f2 = self.focal_points_world(obj)
 
         if init:
-            target = f1
+            # print("init ", f1, f2)
+            target = f2
         else:
-            direction = f1 - f2
+
+            direction = f2 - f1
             direction.normalize()
-            target = f1 + direction * 1
+            target = f2 + direction
 
         set_property_if_changed(obj, "AimX", target.x)
         set_property_if_changed(obj, "AimY", target.y)
@@ -610,15 +609,7 @@ class OBAEllipsoid(OBAToolboxProxyBase):
         # fix för att tillåta att man transformerar förbi aimx,y ..
         horizontal = math.hypot(direction.x, direction.y)
         rx = math.degrees(math.atan2(direction.z, horizontal))
-        rz = math.degrees(math.atan2(direction.x, direction.y))
-
-        # print(f"Matchad med ellipsoiden -> RotX: {rx:.2f}°, RotY: {ry:.2f}°, RotZ: {rz:.2f}°")
-
-        # print("direction", direction)
-        # print("rx", rx)
-        # print("rz", rz)
-        # print("RotX", obj.RotX)
-        # print("RotZ", obj.RotZ)
+        rz = math.degrees(math.atan2(-direction.x, direction.y))  # här är det tecken skillnad mellan gamla med box
 
         # 4. Tilldela till objektet
         set_quantity_if_changed(obj, "RotX", rx, "deg")
@@ -707,8 +698,9 @@ class OBAEllipsoid(OBAToolboxProxyBase):
             self._rebuilding = False
 
         if self._is_dialog_open():
-            print("======================= Elipsoid  recomputar ===========================")
+            # print("======================= Elipsoid  recomputar ===========================")
             # obj.Document.recompute()
+            pass
 
     # ========================================================
 
