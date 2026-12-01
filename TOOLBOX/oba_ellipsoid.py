@@ -87,11 +87,11 @@ class OBAEllipsoid(OBAToolboxProxyBase):
         "_ellipsoid_inner",
         "_cut",
         "_opening_box_pos",
-        "_opening_cut1",
+        # "_opening_cut1",
         "_opening_box_neg",
-        "_opening_cut2",
+        # "_opening_cut2",
         "_split_box",
-        "_split_cut",
+        # "_split_cut",
         "_focus1",
         "_focus2",
         "_focal_surface",
@@ -202,8 +202,11 @@ class OBAEllipsoid(OBAToolboxProxyBase):
         changed = set_property_if_changed(self._ellipsoid_outer, "Angle2", 15)
 
         self._ellipsoid_inner = self._get_or_create(doc, f"{obj.Name}_EllipsoidInner", "Part::Ellipsoid", f"{obj.Label} Ellipsoid")
-        self._cut = self._get_or_create(doc, f"{obj.Name}_Cut", "Part::Cut", f"{obj.Label} Cut")
+        # self._cut = self._get_or_create(doc, f"{obj.Name}_Cut", "Part::Cut", f"{obj.Label} Cut")
+        self._cut = self._get_or_create(doc, f"{obj.Name}_Cut", "Part::Feature", f"{obj.Label} Cut")
 
+        #
+        #
         self._focal_surface = self._get_or_create(doc, f"{obj.Name}_FocalSurface", "Part::Feature", f"{obj.Label} FOCAL--SURFACE")
         self._filter_surface = self._get_or_create(doc, f"{obj.Name}_FilterSurface", "Part::Feature", f"{obj.Label} FILTER-SURFACE")
         # self._focal_surface.ViewObject.Visibility = True
@@ -212,27 +215,38 @@ class OBAEllipsoid(OBAToolboxProxyBase):
         self._focus1 = self._get_or_create(doc, f"{obj.Name}_Focus1", "Part::Sphere", f"{obj.Label} Focus1")
         self._focus2 = self._get_or_create(doc, f"{obj.Name}_Focus2", "Part::Sphere", f"{obj.Label} Focus2")
 
-        self._cut.Base = self._ellipsoid_outer
-        self._cut.Tool = self._ellipsoid_inner
+        # self._cut.Base = self._ellipsoid_outer
+        # self._cut.Tool = self._ellipsoid_inner
 
         self._split_box = self._get_or_create(doc, f"{obj.Name}_SplitBox", "Part::Box", f"{obj.Label} Split Box")
-        self._split_cut = self._get_or_create(doc, f"{obj.Name}_SplitCut", "Part::Cut", f"{obj.Label} Split Cut")
+        # self._split_cut = self._get_or_create(doc, f"{obj.Name}_SplitCut", "Part::Cut", f"{obj.Label} Split Cut")
 
-        self._split_cut.Base = self._cut
-        self._split_cut.Tool = self._split_box
+        # self._split_cut.Base = self._cut
+        # self._split_cut.Tool = self._split_box
 
         # för att skala bort sidorna
         self._opening_box_pos = self._get_or_create(doc, f"{obj.Name}_OpeningBoxPos", "Part::Box", f"{obj.Label} Opening Box Pos")
-        self._opening_cut1 = self._get_or_create(doc, f"{obj.Name}_OpeningCut1", "Part::Cut", f"{obj.Label} Opening Cut1")
+        # self._opening_cut1 = self._get_or_create(doc, f"{obj.Name}_OpeningCut1", "Part::Cut", f"{obj.Label} Opening Cut1")
 
-        self._opening_cut1.Base = self._split_cut
-        self._opening_cut1.Tool = self._opening_box_pos
+        # self._opening_cut1.Base = self._split_cut
+        # self._opening_cut1.Tool = self._opening_box_pos
 
         self._opening_box_neg = self._get_or_create(doc, f"{obj.Name}_OpeningBoxNeg", "Part::Box", f"{obj.Label} Opening Box Neg")
-        self._opening_cut2 = self._get_or_create(doc, f"{obj.Name}_OpeningCut2", "Part::Cut", f"{obj.Label} Opening Cut2")
+        # self._opening_cut2 = self._get_or_create(doc, f"{obj.Name}_OpeningCut2", "Part::Cut", f"{obj.Label} Opening Cut2")
 
-        self._opening_cut2.Base = self._opening_cut1
-        self._opening_cut2.Tool = self._opening_box_neg
+        # self._opening_cut2.Base = self._opening_cut1
+        # self._opening_cut2.Tool = self._opening_box_neg
+
+        # result = self._ellipsoid_outer.Shape.cut(
+        #     [
+        #         self._ellipsoid_inner.Shape,
+        #         self._split_box.Shape,
+        #         self._opening_box_pos.Shape,
+        #         self._opening_box_neg.Shape,
+        #     ]
+        # )
+
+        # self._cut.Shape = result
 
         children = [
             self._ellipsoid_bound,
@@ -240,15 +254,15 @@ class OBAEllipsoid(OBAToolboxProxyBase):
             self._ellipsoid_inner,
             self._cut,
             self._split_box,
-            self._split_cut,
+            # self._split_cut,
             self._focal_surface,
             self._filter_surface,
             self._focus1,
             self._focus2,
             self._opening_box_pos,
-            self._opening_cut1,
+            # self._opening_cut1,
             self._opening_box_neg,
-            self._opening_cut2,
+            # self._opening_cut2,
         ]
         changed = set_property_if_changed(obj, "Group", children)
 
@@ -272,6 +286,13 @@ class OBAEllipsoid(OBAToolboxProxyBase):
         changed |= set_property_if_changed(vo, "ShapeColor", (1.0, 0.0, 1.0))
         changed |= set_property_if_changed(vo, "Transparency", 60)
         changed |= set_property_if_changed(vo, "LineWidth", 2)
+
+        #
+        #
+        changed |= set_property_if_changed(self._cut.ViewObject, "Visibility", True)
+        changed |= set_property_if_changed(self._ellipsoid_outer.ViewObject, "Visibility", bool(obj.ShowDebugEllipsoid))
+        changed |= set_property_if_changed(self._ellipsoid_inner.ViewObject, "Visibility", bool(obj.ShowDebugEllipsoid))
+        changed |= set_property_if_changed(self._ellipsoid_bound.ViewObject, "Visibility", bool(obj.ShowDebugEllipsoid))
 
         # --------------------------------------------------------------
         # Boolean relationship
@@ -396,7 +417,11 @@ class OBAEllipsoid(OBAToolboxProxyBase):
         changed |= set_quantity_if_changed(self._split_box, "Width", 4 * outer_a, "mm")
         changed |= set_quantity_if_changed(self._split_box, "Height", 4 * outer_a, "mm")
         # split_local = App.Vector(-2 * outer_b, 0.0, -2 * outer_a)
-        split_local = App.Vector(-2 * outer_b, -4 * outer_a, -2 * outer_a)
+        split_local = App.Vector(
+            -2 * outer_b,
+            -4 * outer_a + 0.001,  # liten marginal för att snittet inte skall gå igenom polen
+            -2 * outer_a,
+        )
 
         split_placement = App.Placement(placement.multVec(split_local), rotation)
         changed |= set_property_if_changed(self._split_box, "Placement", split_placement)
@@ -438,7 +463,23 @@ class OBAEllipsoid(OBAToolboxProxyBase):
 
         changed |= self.show_foci(obj)
         changed |= set_quantity_if_changed(obj, "FocusDistance", c, "mm")
+
         return changed
+
+    def _update_cut_shape(self):
+        try:
+            result = self._ellipsoid_outer.Shape.cut(
+                [
+                    self._ellipsoid_inner.Shape,
+                    self._split_box.Shape,
+                    self._opening_box_pos.Shape,
+                    self._opening_box_neg.Shape,
+                ]
+            )
+            self._cut.Shape = result
+        except Exception:
+            return False
+        return False
 
     def _update_focal_surface(self, obj):
         import Part
@@ -668,6 +709,7 @@ class OBAEllipsoid(OBAToolboxProxyBase):
             changed = False
             # t0 = time.perf_counter()
             changed |= self._update_ellipsoid(obj)
+            changed |= self._update_cut_shape()
             # print("ellipsoid", time.perf_counter() - t0)
             # printChangedIfTrue(changed, " --- update elipsoid")
             # changed |= self._update_cubes(obj)
